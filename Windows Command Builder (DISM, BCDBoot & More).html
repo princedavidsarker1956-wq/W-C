@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WinCmd Studio — Windows Command Builder</title>
+    <!-- Inter Font for Clean, Legible Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Monochrome Black & White Gradient Backgrounds */
+        .bg-mono-light {
+            background: linear-gradient(145deg, #ffffff 0%, #f3f3f3 48%, #e2e2e2 100%);
+        }
+        .bg-mono-dark {
+            background: linear-gradient(145deg, #050505 0%, #141414 52%, #232323 100%);
+        }
+        /* Smooth View Transition */
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-view {
+            animation: fadeSlideIn 0.25s ease-out forwards;
+        }
+        /* Subtle Custom Scrollbar for Command Boxes */
+        pre::-webkit-scrollbar {
+            height: 6px;
+        }
+        pre::-webkit-scrollbar-thumb {
+            background: rgba(128, 128, 128, 0.35);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen bg-mono-light dark:bg-mono-dark text-neutral-900 dark:text-neutral-100 selection:bg-neutral-900 selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-300">
+
+    <!-- Main App Wrapper -->
+    <div id="app-wrapper" class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 flex flex-col min-h-screen">
+
+        <!-- ==================== TOP NAVIGATION BAR ==================== -->
+        <header class="flex items-center justify-between gap-3 mb-7 pb-4 border-b border-neutral-300/80 dark:border-neutral-800">
+            <!-- Brand / Clickable Home Title -->
+            <button type="button" onclick="openTab('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-neutral-900 to-neutral-600 dark:from-white dark:to-neutral-400 text-white dark:text-black flex items-center justify-center font-extrabold text-sm shadow-md group-hover:scale-105 transition-transform">
+                    &gt;_
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">WinCmd Studio</h1>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Simple Windows Recovery &amp; Setup Commands</p>
+                </div>
+            </button>
+
+            <!-- Right Controls: Theme Toggle + Contextual 'X' Home Button -->
+            <div class="flex items-center gap-2.5">
+                <!-- Light / Dark Mode Switch -->
+                <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Toggle Light and Dark Mode"
+                    class="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-white/80 dark:bg-neutral-900/90 border border-neutral-300 dark:border-neutral-700 hover:border-neutral-900 dark:hover:border-white text-xs sm:text-sm font-semibold shadow-sm transition-all">
+                    <span id="theme-icon" class="text-base leading-none">☀️</span>
+                    <span id="theme-label" class="hidden sm:inline">Light Mode</span>
+                </button>
+
+                <!-- Prominent 'X' Button (Visible only when inside a tool tab) -->
+                <button id="close-tab-btn" type="button" onclick="openTab('home')" title="Return to Home Landing Page"
+                    class="hidden items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-black hover:opacity-85 shadow-md text-xs sm:text-sm font-bold transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    <span>Home</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Persistent Safety Notice Bar (Visible on Landing Page & All Tabs) -->
+        <div class="mb-6 rounded-2xl px-4 py-3 bg-neutral-950 dark:bg-black text-neutral-100 border border-neutral-800 dark:border-neutral-700 flex items-center gap-3 shadow-sm">
+            <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/15 text-xs font-extrabold">!</span>
+            <p class="text-xs sm:text-sm font-medium leading-snug text-neutral-200">
+                <strong class="text-white">Important:</strong> Read every description before using—any mistake or misuse can cause data loss or stop Windows from booting.
+            </p>
+        </div>
+
+        <!-- ==================== VIEW 1: LANDING PAGE (HOME) ==================== -->
+        <main id="view-home" class="flex-1 animate-view">
+            <!-- Hero Intro -->
+            <section class="mb-8 rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-950 dark:from-neutral-900 dark:via-neutral-950 dark:to-black text-white border border-neutral-800 shadow-xl">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 text-neutral-200 mb-3">
+                    Beginner-Friendly Windows Toolkit
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                    Build Safe Windows Commands Without Memorizing Syntax.
+                </h2>
+                <p class="mt-3 text-sm sm:text-base text-neutral-300 max-w-2xl leading-relaxed">
+                    Pick a tool below, fill in simple fields, and copy the ready-to-run command. Every option includes a plain-English explanation so you know exactly what it does.
+                </p>
+                <div class="mt-4 pt-3.5 border-t border-white/15 text-xs sm:text-sm font-semibold text-neutral-200">
+                    ⚠️ Please read every description carefully before using—any mistake or misuse could overwrite files or break your system.
+                </div>
+            </section>
+
+            <!-- 5 Main Tool Cards -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                <!-- Card 0: DISKPART -->
+                <button type="button" onclick="openTab('diskpart')"
+                    class="group text-left rounded-3xl p-6 bg-white/85 dark:bg-neutral-900/80 border border-neutral-300/90 dark:border-neutral-800 hover:border-neutral-900 dark:hover:border-white shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-neutral-900 text-white dark:bg-white dark:text-black">Step 0 • Prep Drive</span>
+                            <span class="text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors font-bold text-lg">&rarr;</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold mb-2">Diskpart</h3>
+                        <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                            Clean, partition, and format a hard drive, SSD, or USB stick before installing Windows, or assign missing drive letters.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                        Best for: Preparing a blank drive (UEFI/GPT or Legacy/MBR)
+                    </div>
+                </button>
+
+                <!-- Card 1: DISM -->
+                <button type="button" onclick="openTab('dism')"
+                    class="group text-left rounded-3xl p-6 bg-white/85 dark:bg-neutral-900/80 border border-neutral-300/90 dark:border-neutral-800 hover:border-neutral-900 dark:hover:border-white shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-neutral-900 text-white dark:bg-white dark:text-black">Step 1 • Install Image</span>
+                            <span class="text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors font-bold text-lg">&rarr;</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold mb-2">DISM</h3>
+                        <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                            Unpack a Windows <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800">.wim</code> or <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800">.esd</code> file onto a drive, with Fast or Safe anti-corruption checks.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                        Best for: Manual Windows installs &amp; checking image editions
+                    </div>
+                </button>
+
+                <!-- Card 2: BCDBOOT -->
+                <button type="button" onclick="openTab('bcdboot')"
+                    class="group text-left rounded-3xl p-6 bg-white/85 dark:bg-neutral-900/80 border border-neutral-300/90 dark:border-neutral-800 hover:border-neutral-900 dark:hover:border-white shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-neutral-900 text-white dark:bg-white dark:text-black">Step 2 • Make Bootable</span>
+                            <span class="text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors font-bold text-lg">&rarr;</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold mb-2">BCDBoot</h3>
+                        <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                            Create fresh startup files so your PC knows how to boot into Windows on modern UEFI or older BIOS systems.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                        Best for: Making a freshly applied Windows drive bootable
+                    </div>
+                </button>
+
+                <!-- Card 3: BCDEDIT -->
+                <button type="button" onclick="openTab('bcdedit')"
+                    class="group text-left rounded-3xl p-6 bg-white/85 dark:bg-neutral-900/80 border border-neutral-300/90 dark:border-neutral-800 hover:border-neutral-900 dark:hover:border-white shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-neutral-900 text-white dark:bg-white dark:text-black">Step 3 • Tune Startup</span>
+                            <span class="text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors font-bold text-lg">&rarr;</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold mb-2">BCDEdit</h3>
+                        <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                            Edit your boot menu: change startup timer, turn Safe Mode on or off, inspect boot entries, or back up your boot settings.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                        Best for: Dual-boot menus, Safe Mode toggles &amp; boot backups
+                    </div>
+                </button>
+
+                <!-- Card 4: MISCELLANEOUS -->
+                <button type="button" onclick="openTab('misc')"
+                    class="md:col-span-2 group text-left rounded-3xl p-6 bg-white/85 dark:bg-neutral-900/80 border border-neutral-300/90 dark:border-neutral-800 hover:border-neutral-900 dark:hover:border-white shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-neutral-900 text-white dark:bg-white dark:text-black">Extra Repair Tools</span>
+                            <span class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">SFC • CHKDSK • Online DISM • Bootrec • WinRE • Network</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold mb-1.5">Miscellaneous Toolkit</h3>
+                        <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl">
+                            All-in-one helpers to fix corrupted Windows files, scan drives for bad sectors, repair broken recovery partitions, or reset stuck internet settings.
+                        </p>
+                    </div>
+                    <div class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-100 dark:bg-neutral-800 group-hover:bg-neutral-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black font-bold text-xs transition-colors">
+                        <span>Open Toolkit</span>
+                        <span>&rarr;</span>
+                    </div>
+                </button>
+            </section>
+        </main>
+
+        <!-- ==================== VIEW 2: DISKPART BUILDER ==================== -->
+        <section id="view-diskpart" class="hidden flex-1 animate-view space-y-6">
+            <div class="rounded-3xl p-6 sm:p-7 bg-white/85 dark:bg-neutral-900/85 border border-neutral-300 dark:border-neutral-800 shadow-lg">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Step 0 • Drive Preparation</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Diskpart Command Builder</h2>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+                        Prepare a drive for Windows, format a USB stick, or assign a drive letter. Run <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800">diskpart</code> in Command Prompt first, then run these lines in order.
+                    </p>
+                </div>
+
+                <!-- Workflow Selector -->
+                <div class="mb-5">
+                    <label for="dp-workflow" class="block text-sm font-bold mb-1.5">What do you want to do?</label>
+                    <select id="dp-workflow" onchange="updateDiskpart()"
+                        class="w-full rounded-2xl px-4 py-3 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-medium focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                        <option value="uefi">Prepare Drive for Modern Windows (UEFI / GPT — Recommended)</option>
+                        <option value="mbr">Prepare Drive for Older PCs (Legacy BIOS / MBR)</option>
+                        <option value="usb">Wipe &amp; Format a USB or Extra Data Drive</option>
+                        <option value="letter">Assign or Change a Drive Letter (No Data Loss)</option>
+                        <option value="inspect">Inspect Disks &amp; Volumes Safely (Read-Only)</option>
+                    </select>
+                </div>
+
+                <!-- Dynamic Inputs -->
+                <div id="dp-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                    <div id="dp-disk-wrap">
+                        <label for="dp-disk" class="block text-sm font-bold mb-1">Disk Number</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">Find this using "list disk" first (e.g., 0, 1, 2).</p>
+                        <input id="dp-disk" type="number" min="0" value="0" oninput="updateDiskpart()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+
+                    <div id="dp-win-letter-wrap">
+                        <label for="dp-win-letter" class="block text-sm font-bold mb-1">Main Drive Letter</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">Letter for Windows or data partition (e.g., W or C).</p>
+                        <input id="dp-win-letter" type="text" maxlength="1" value="W" oninput="updateDiskpart()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono uppercase focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+
+                    <div id="dp-efi-letter-wrap">
+                        <label for="dp-efi-letter" class="block text-sm font-bold mb-1">EFI / Boot Partition Letter</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">Temporary letter used by BCDBoot next (e.g., S).</p>
+                        <input id="dp-efi-letter" type="text" maxlength="1" value="S" oninput="updateDiskpart()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono uppercase focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+
+                    <div id="dp-fs-wrap" class="hidden">
+                        <label for="dp-fs" class="block text-sm font-bold mb-1">File System</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">NTFS for Windows, FAT32 for USB boot, exFAT for large files.</p>
+                        <select id="dp-fs" onchange="updateDiskpart()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                            <option value="ntfs">NTFS (Windows Standard)</option>
+                            <option value="fat32">FAT32 (Universal / UEFI Boot USB)</option>
+                            <option value="exfat">exFAT (Large Files on Mac &amp; Windows)</option>
+                        </select>
+                    </div>
+
+                    <div id="dp-vol-wrap" class="hidden">
+                        <label for="dp-vol" class="block text-sm font-bold mb-1">Volume Number</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">Find this using "list volume" inside Diskpart.</p>
+                        <input id="dp-vol" type="number" min="0" value="1" oninput="updateDiskpart()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+
+                    <div id="dp-label-wrap">
+                        <label for="dp-label" class="block text-sm font-bold mb-1">Drive Name (Label)</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">Friendly name shown in File Explorer.</p>
+                        <input id="dp-label" type="text" value="Windows" oninput="updateDiskpart()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+                </div>
+
+                <!-- Format Speed Choice -->
+                <div id="dp-format-mode-wrap" class="mb-6">
+                    <label class="block text-sm font-bold mb-2">Format Speed &amp; Safety</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" id="dp-quick-btn" onclick="setDiskpartFormat('quick')"
+                            class="p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-sm">⚡ Quick Format (Fast)</div>
+                            <div class="text-xs opacity-75 mt-0.5">Finishes in seconds. Best for healthy SSDs and normal setups.</div>
+                        </button>
+                        <button type="button" id="dp-full-btn" onclick="setDiskpartFormat('full')"
+                            class="p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-sm">🛡️ Full Format (Slow, Checks Bad Sectors)</div>
+                            <div class="text-xs opacity-75 mt-0.5">Scans the drive thoroughly to reduce corruption risk on older drives.</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generated Command Output -->
+                <div class="rounded-2xl p-4 sm:p-5 bg-neutral-950 text-neutral-100 border border-neutral-800">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Generated Diskpart Script</span>
+                        <button type="button" onclick="copyCommand('dp-output')"
+                            class="px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-bold transition-colors">
+                            Copy Commands
+                        </button>
+                    </div>
+                    <pre id="dp-output" class="font-mono text-xs sm:text-sm whitespace-pre-wrap break-all leading-relaxed text-neutral-100"></pre>
+                    <p id="dp-explain" class="mt-3 pt-3 border-t border-neutral-800 text-xs text-neutral-400 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Recommended Next Step -->
+            <div class="rounded-3xl p-5 bg-neutral-900 dark:bg-white text-white dark:text-black flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-70">Recommended Next Step</span>
+                    <h4 class="text-base sm:text-lg font-extrabold mt-0.5">Apply Your Windows Image with DISM</h4>
+                    <p class="text-xs sm:text-sm opacity-80 mt-0.5">Now that your drive is formatted and has a letter, unpack your .wim or .esd file onto it.</p>
+                </div>
+                <button type="button" onclick="openTab('dism')"
+                    class="shrink-0 px-5 py-2.5 rounded-full bg-white dark:bg-black text-black dark:text-white font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity">
+                    Go to DISM &rarr;
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: DISM BUILDER ==================== -->
+        <section id="view-dism" class="hidden flex-1 animate-view space-y-6">
+            <div class="rounded-3xl p-6 sm:p-7 bg-white/85 dark:bg-neutral-900/85 border border-neutral-300 dark:border-neutral-800 shadow-lg">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Step 1 • Windows Image Deployment</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">DISM Command Builder</h2>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+                        Enter the location of your Windows <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800">.wim</code> or <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800">.esd</code> file and where you want to install it.
+                    </p>
+                </div>
+
+                <!-- Mode Switch: Apply Image vs Check Editions -->
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <button type="button" id="dism-mode-apply" onclick="setDismMode('apply')"
+                        class="p-3 rounded-2xl border-2 text-sm font-bold transition-all">
+                        Install / Apply Image
+                    </button>
+                    <button type="button" id="dism-mode-info" onclick="setDismMode('info')"
+                        class="p-3 rounded-2xl border-2 text-sm font-bold transition-all">
+                        Check Editions Inside File
+                    </button>
+                </div>
+
+                <!-- Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                    <div class="sm:col-span-2">
+                        <label for="dism-image-path" class="block text-sm font-bold mb-1">Path to .wim or .esd File</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">Usually inside the "sources" folder on your Windows USB or ISO.</p>
+                        <input id="dism-image-path" type="text" value="D:\sources\install.wim" oninput="updateDism()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+
+                    <div id="dism-apply-fields-dest">
+                        <label for="dism-dest-drive" class="block text-sm font-bold mb-1">Destination Drive</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">The formatted drive where Windows will be copied (e.g., W:\ or C:\).</p>
+                        <input id="dism-dest-drive" type="text" value="W:\" oninput="updateDism()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+
+                    <div id="dism-apply-fields-index">
+                        <label for="dism-index" class="block text-sm font-bold mb-1">Edition Index Number</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">1 is usually Home, 6 is often Pro. Use "Check Editions" if unsure.</p>
+                        <input id="dism-index" type="number" min="1" value="1" oninput="updateDism()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+                </div>
+
+                <!-- Speed vs Anti-Corruption Selector -->
+                <div id="dism-speed-wrap" class="mb-5">
+                    <label class="block text-sm font-bold mb-2">Installation Speed &amp; Reliability</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" id="dism-speed-fast" onclick="setDismSpeed('fast')"
+                            class="p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-sm">⚡ Fast Mode</div>
+                            <div class="text-xs opacity-75 mt-0.5">Standard speed. Skips extra file-by-file verification checks.</div>
+                        </button>
+                        <button type="button" id="dism-speed-safe" onclick="setDismSpeed('safe')"
+                            class="p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-sm">🛡️ Slow, Less Prone to Corruption</div>
+                            <div class="text-xs opacity-75 mt-0.5">Adds <code class="font-mono">/CheckIntegrity /Verify</code> to catch broken files before finishing.</div>
+                        </button>
+                    </div>
+
+                    <!-- Optional Compact OS -->
+                    <label class="mt-4 flex items-start gap-3 p-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 cursor-pointer">
+                        <input id="dism-compact" type="checkbox" onchange="updateDism()" class="mt-1 w-4 h-4 accent-neutral-900 dark:accent-white">
+                        <div>
+                            <span class="block text-sm font-bold">Enable Compact OS (<code class="font-mono text-xs">/Compact</code>)</span>
+                            <span class="block text-xs text-neutral-500 dark:text-neutral-400">Saves ~2–4 GB of storage space on small SSDs with minimal speed impact.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Generated Command Output -->
+                <div class="rounded-2xl p-4 sm:p-5 bg-neutral-950 text-neutral-100 border border-neutral-800">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Generated DISM Command</span>
+                        <button type="button" onclick="copyCommand('dism-output')"
+                            class="px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-bold transition-colors">
+                            Copy Command
+                        </button>
+                    </div>
+                    <pre id="dism-output" class="font-mono text-xs sm:text-sm whitespace-pre-wrap break-all leading-relaxed text-neutral-100"></pre>
+                    <p id="dism-explain" class="mt-3 pt-3 border-t border-neutral-800 text-xs text-neutral-400 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Recommended Next Step -->
+            <div class="rounded-3xl p-5 bg-neutral-900 dark:bg-white text-white dark:text-black flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-70">Recommended Next Step</span>
+                    <h4 class="text-base sm:text-lg font-extrabold mt-0.5">Make Windows Bootable with BCDBoot</h4>
+                    <p class="text-xs sm:text-sm opacity-80 mt-0.5">After DISM reaches 100%, your drive still needs startup files so your computer can boot into it.</p>
+                </div>
+                <button type="button" onclick="openTab('bcdboot')"
+                    class="shrink-0 px-5 py-2.5 rounded-full bg-white dark:bg-black text-black dark:text-white font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity">
+                    Go to BCDBoot &rarr;
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: BCDBOOT BUILDER ==================== -->
+        <section id="view-bcdboot" class="hidden flex-1 animate-view space-y-6">
+            <div class="rounded-3xl p-6 sm:p-7 bg-white/85 dark:bg-neutral-900/85 border border-neutral-300 dark:border-neutral-800 shadow-lg">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Step 2 • Boot File Creation</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">BCDBoot Command Builder</h2>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+                        Copies fresh startup files from your Windows folder to your boot/EFI partition so your PC starts cleanly.
+                    </p>
+                </div>
+
+                <!-- Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                    <div>
+                        <label for="bcd-win-path" class="block text-sm font-bold mb-1">Windows Folder Location</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">Where Windows is installed (e.g., W:\Windows or C:\Windows).</p>
+                        <input id="bcd-win-path" type="text" value="W:\Windows" oninput="updateBcdboot()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+
+                    <div>
+                        <label for="bcd-sys-drive" class="block text-sm font-bold mb-1">Boot / EFI Drive Letter (Optional)</label>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">Leave blank for auto-detect, or enter your EFI letter (e.g., S:).</p>
+                        <input id="bcd-sys-drive" type="text" value="S:" oninput="updateBcdboot()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                    </div>
+                </div>
+
+                <!-- Firmware Mode -->
+                <div class="mb-5">
+                    <label class="block text-sm font-bold mb-2">Computer Boot Type (Firmware)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button type="button" id="bcd-fw-UEFI" onclick="setBcdbootFirmware('UEFI')"
+                            class="p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-sm">UEFI (Modern PCs)</div>
+                            <div class="text-xs opacity-75 mt-0.5">Standard for almost all Windows 10 &amp; 11 PCs.</div>
+                        </button>
+                        <button type="button" id="bcd-fw-BIOS" onclick="setBcdbootFirmware('BIOS')"
+                            class="p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-sm">Legacy BIOS</div>
+                            <div class="text-xs opacity-75 mt-0.5">For older computers using MBR drives.</div>
+                        </button>
+                        <button type="button" id="bcd-fw-ALL" onclick="setBcdbootFirmware('ALL')"
+                            class="p-3.5 rounded-2xl border-2 text-left transition-all">
+                            <div class="font-bold text-sm">Universal (ALL)</div>
+                            <div class="text-xs opacity-75 mt-0.5">Works on both UEFI &amp; BIOS (great for portable drives).</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Extra Safety & Detail Checkboxes -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 cursor-pointer">
+                        <input id="bcd-verbose" type="checkbox" checked onchange="updateBcdboot()" class="mt-1 w-4 h-4 accent-neutral-900 dark:accent-white">
+                        <div>
+                            <span class="block text-sm font-bold">Show Detailed Progress (<code class="font-mono text-xs">/v</code>)</span>
+                            <span class="block text-xs text-neutral-500 dark:text-neutral-400">Prints every step so you can spot any error clearly.</span>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 cursor-pointer">
+                        <input id="bcd-clean" type="checkbox" onchange="updateBcdboot()" class="mt-1 w-4 h-4 accent-neutral-900 dark:accent-white">
+                        <div>
+                            <span class="block text-sm font-bold">Fresh Clean Boot Store (<code class="font-mono text-xs">/c</code>)</span>
+                            <span class="block text-xs text-neutral-500 dark:text-neutral-400">Ignores old broken boot settings and starts fresh.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Generated Command Output -->
+                <div class="rounded-2xl p-4 sm:p-5 bg-neutral-950 text-neutral-100 border border-neutral-800">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Generated BCDBoot Command</span>
+                        <button type="button" onclick="copyCommand('bcdboot-output')"
+                            class="px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-bold transition-colors">
+                            Copy Command
+                        </button>
+                    </div>
+                    <pre id="bcdboot-output" class="font-mono text-xs sm:text-sm whitespace-pre-wrap break-all leading-relaxed text-neutral-100"></pre>
+                    <p id="bcdboot-explain" class="mt-3 pt-3 border-t border-neutral-800 text-xs text-neutral-400 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Recommended Next Step -->
+            <div class="rounded-3xl p-5 bg-neutral-900 dark:bg-white text-white dark:text-black flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-70">Recommended Next Step</span>
+                    <h4 class="text-base sm:text-lg font-extrabold mt-0.5">Inspect or Customize Startup with BCDEdit</h4>
+                    <p class="text-xs sm:text-sm opacity-80 mt-0.5">Double-check your boot entries, adjust the boot menu timer, or back up your boot configuration.</p>
+                </div>
+                <button type="button" onclick="openTab('bcdedit')"
+                    class="shrink-0 px-5 py-2.5 rounded-full bg-white dark:bg-black text-black dark:text-white font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity">
+                    Go to BCDEdit &rarr;
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 5: BCDEDIT BUILDER ==================== -->
+        <section id="view-bcdedit" class="hidden flex-1 animate-view space-y-6">
+            <div class="rounded-3xl p-6 sm:p-7 bg-white/85 dark:bg-neutral-900/85 border border-neutral-300 dark:border-neutral-800 shadow-lg">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Step 3 • Startup Menu Control</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">BCDEdit Command Builder</h2>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+                        Safely view, back up, or tweak how Windows starts without having to memorize technical identifiers.
+                    </p>
+                </div>
+
+                <!-- Action Selector -->
+                <div class="mb-5">
+                    <label for="bcdedit-action" class="block text-sm font-bold mb-1.5">Choose a Startup Task</label>
+                    <select id="bcdedit-action" onchange="updateBcdedit()"
+                        class="w-full rounded-2xl px-4 py-3 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-medium focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                        <option value="enum">View All Boot Menu Entries (Read-Only, Safe)</option>
+                        <option value="timeout">Change Boot Menu Wait Time (Seconds)</option>
+                        <option value="safeboot_on">Turn ON Safe Mode (Minimal)</option>
+                        <option value="safeboot_net">Turn ON Safe Mode with Networking</option>
+                        <option value="safeboot_off">Turn OFF Safe Mode (Return to Normal Boot)</option>
+                        <option value="backup">Back Up Boot Settings to a File</option>
+                        <option value="restore">Restore Boot Settings from a Backup File</option>
+                        <option value="legacy_menu">Enable Classic F8 Boot Menu</option>
+                    </select>
+                </div>
+
+                <!-- Contextual Input for Timeout or File Path -->
+                <div id="bcdedit-extra-wrap" class="hidden mb-5">
+                    <label id="bcdedit-extra-label" for="bcdedit-extra-input" class="block text-sm font-bold mb-1">Value</label>
+                    <p id="bcdedit-extra-hint" class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5"></p>
+                    <input id="bcdedit-extra-input" type="text" value="10" oninput="updateBcdedit()"
+                        class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-white">
+                </div>
+
+                <!-- Generated Command Output -->
+                <div class="rounded-2xl p-4 sm:p-5 bg-neutral-950 text-neutral-100 border border-neutral-800">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Generated BCDEdit Command</span>
+                        <button type="button" onclick="copyCommand('bcdedit-output')"
+                            class="px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-bold transition-colors">
+                            Copy Command
+                        </button>
+                    </div>
+                    <pre id="bcdedit-output" class="font-mono text-xs sm:text-sm whitespace-pre-wrap break-all leading-relaxed text-neutral-100"></pre>
+                    <p id="bcdedit-explain" class="mt-3 pt-3 border-t border-neutral-800 text-xs text-neutral-400 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Recommended Next Step -->
+            <div class="rounded-3xl p-5 bg-neutral-900 dark:bg-white text-white dark:text-black flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-70">Recommended Next Step</span>
+                    <h4 class="text-base sm:text-lg font-extrabold mt-0.5">Verify System Health in Miscellaneous</h4>
+                    <p class="text-xs sm:text-sm opacity-80 mt-0.5">Once Windows boots, run SFC or CHKDSK to make sure your system files and drive are completely healthy.</p>
+                </div>
+                <button type="button" onclick="openTab('misc')"
+                    class="shrink-0 px-5 py-2.5 rounded-full bg-white dark:bg-black text-black dark:text-white font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity">
+                    Open Miscellaneous &rarr;
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 6: MISCELLANEOUS TOOLKIT ==================== -->
+        <section id="view-misc" class="hidden flex-1 animate-view space-y-6">
+            <div class="rounded-3xl p-6 sm:p-7 bg-white/85 dark:bg-neutral-900/85 border border-neutral-300 dark:border-neutral-800 shadow-lg">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Extra Repair &amp; Maintenance</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Miscellaneous Toolkit</h2>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+                        Pick a common Windows repair tool below. Each one explains what it fixes in plain English.
+                    </p>
+                </div>
+
+                <!-- Tool Selector Pills -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button type="button" data-misc="sfc" onclick="setMiscTool('sfc')" class="misc-pill px-4 py-2 rounded-full text-xs font-bold border transition-all">SFC File Repair</button>
+                    <button type="button" data-misc="dism_online" onclick="setMiscTool('dism_online')" class="misc-pill px-4 py-2 rounded-full text-xs font-bold border transition-all">DISM Online Fix</button>
+                    <button type="button" data-misc="chkdsk" onclick="setMiscTool('chkdsk')" class="misc-pill px-4 py-2 rounded-full text-xs font-bold border transition-all">CHKDSK Drive Scan</button>
+                    <button type="button" data-misc="bootrec" onclick="setMiscTool('bootrec')" class="misc-pill px-4 py-2 rounded-full text-xs font-bold border transition-all">Bootrec Repair</button>
+                    <button type="button" data-misc="winre" onclick="setMiscTool('winre')" class="misc-pill px-4 py-2 rounded-full text-xs font-bold border transition-all">WinRE Recovery</button>
+                    <button type="button" data-misc="netreset" onclick="setMiscTool('netreset')" class="misc-pill px-4 py-2 rounded-full text-xs font-bold border transition-all">Network Reset</button>
+                </div>
+
+                <!-- Dynamic Sub-Options for Miscellaneous Tools -->
+                <div id="misc-options" class="mb-5"></div>
+
+                <!-- Generated Command Output -->
+                <div class="rounded-2xl p-4 sm:p-5 bg-neutral-950 text-neutral-100 border border-neutral-800">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span id="misc-output-title" class="text-xs font-bold uppercase tracking-wider text-neutral-400">Generated Command</span>
+                        <button type="button" onclick="copyCommand('misc-output')"
+                            class="px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-bold transition-colors">
+                            Copy Command
+                        </button>
+                    </div>
+                    <pre id="misc-output" class="font-mono text-xs sm:text-sm whitespace-pre-wrap break-all leading-relaxed text-neutral-100"></pre>
+                    <p id="misc-explain" class="mt-3 pt-3 border-t border-neutral-800 text-xs text-neutral-400 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Recommended Next Step -->
+            <div class="rounded-3xl p-5 bg-neutral-900 dark:bg-white text-white dark:text-black flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-70">Recommended Next Step</span>
+                    <h4 class="text-base sm:text-lg font-extrabold mt-0.5">Need a Clean Reinstall Instead?</h4>
+                    <p class="text-xs sm:text-sm opacity-80 mt-0.5">If repair commands can't fix a heavily damaged Windows install, head back to Diskpart or Home to start fresh.</p>
+                </div>
+                <button type="button" onclick="openTab('home')"
+                    class="shrink-0 px-5 py-2.5 rounded-full bg-white dark:bg-black text-black dark:text-white font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity">
+                    Back to Home &rarr;
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-10 pt-4 border-t border-neutral-300/70 dark:border-neutral-800 text-center text-xs text-neutral-500 dark:text-neutral-400">
+            Always run these commands in an <strong>Administrator Command Prompt</strong> (or Windows Recovery Command Prompt). Double-check drive letters before pressing Enter.
+        </footer>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-black text-xs font-bold shadow-2xl opacity-0 translate-y-3 pointer-events-none transition-all duration-200 z-50">
+        Command copied!
+    </div>
+
+    <script>
+        /* ---------------- Global State ---------------- */
+        const state = {
+            currentTab: 'home',
+            diskpartFormat: 'quick', // 'quick' | 'full'
+            dismMode: 'apply',       // 'apply' | 'info'
+            dismSpeed: 'fast',       // 'fast' | 'safe'
+            bcdbootFirmware: 'UEFI', // 'UEFI' | 'BIOS' | 'ALL'
+            miscTool: 'sfc'          // 'sfc' | 'dism_online' | 'chkdsk' | 'bootrec' | 'winre' | 'netreset'
+        };
+
+        /* ---------------- Theme Management (Light / Dark) ---------------- */
+        function applyTheme(isDark) {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            const label = document.getElementById('theme-label');
+            if (isDark) {
+                html.classList.add('dark');
+                if (icon) icon.textContent = '☀️';
+                if (label) label.textContent = 'Light Mode';
+            } else {
+                html.classList.remove('dark');
+                if (icon) icon.textContent = '🌙';
+                if (label) label.textContent = 'Dark Mode';
+            }
+            try {
+                localStorage.setItem('wincmd_theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+        }
+
+        function toggleTheme() {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            applyTheme(!isCurrentlyDark);
+        }
+
+        /* ---------------- Tab Navigation ---------------- */
+        function openTab(tabName) {
+            state.currentTab = tabName;
+            const tabs = ['home', 'diskpart', 'dism', 'bcdboot', 'bcdedit', 'misc'];
+            tabs.forEach((t) => {
+                const el = document.getElementById('view-' + t);
+                if (!el) return;
+                if (t === tabName) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            // Show the top-right 'X' Home button only when inside a tool tab
+            const closeBtn = document.getElementById('close-tab-btn');
+            if (closeBtn) {
+                if (tabName === 'home') {
+                    closeBtn.classList.add('hidden');
+                    closeBtn.classList.remove('flex');
+                } else {
+                    closeBtn.classList.remove('hidden');
+                    closeBtn.classList.add('flex');
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ---------------- Helpers: Quoting, Copy & Toast ---------------- */
+        function quoteIfNeeded(value) {
+            const trimmed = (value || '').trim().replace(/^"+|"+$/g, '');
+            if (!trimmed) return '';
+            return /\s/.test(trimmed) ? `"${trimmed}"` : trimmed;
+        }
+
+        function cleanDriveLetter(val, fallback) {
+            const match = (val || '').toUpperCase().match(/[A-Z]/);
+            return match ? match[0] : fallback;
+        }
+
+        function styleToggleBtn(el, active) {
+            if (!el) return;
+            if (active) {
+                el.className = el.className
+                    .replace(/border-neutral-\d+|dark:border-neutral-\d+|bg-neutral-\d+|dark:bg-neutral-\d+|text-white|text-black|dark:text-black|dark:text-white/g, '')
+                    .trim();
+                el.classList.add('border-neutral-900', 'dark:border-white', 'bg-neutral-900', 'dark:bg-white', 'text-white', 'dark:text-black');
+            } else {
+                el.className = el.className
+                    .replace(/border-neutral-\d+|dark:border-neutral-\d+|bg-neutral-\d+|dark:bg-neutral-\d+|text-white|text-black|dark:text-black|dark:text-white/g, '')
+                    .trim();
+                el.classList.add('border-neutral-300', 'dark:border-neutral-700', 'bg-neutral-50', 'dark:bg-neutral-950');
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 2200);
+        }
+
+        function copyCommand(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const text = el.textContent || '';
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Command copied to clipboard!');
+            } catch (err) {
+                showToast('Could not copy automatically—please select and copy.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        /* ==================== DISKPART LOGIC ==================== */
+        function setDiskpartFormat(mode) {
+            state.diskpartFormat = mode;
+            updateDiskpart();
+        }
+
+        function updateDiskpart() {
+            const wf = document.getElementById('dp-workflow').value;
+            const diskNum = (document.getElementById('dp-disk').value || '0').trim();
+            const winLetter = cleanDriveLetter(document.getElementById('dp-win-letter').value, 'W');
+            const efiLetter = cleanDriveLetter(document.getElementById('dp-efi-letter').value, 'S');
+            const fs = document.getElementById('dp-fs').value || 'ntfs';
+            const volNum = (document.getElementById('dp-vol').value || '1').trim();
+            const label = (document.getElementById('dp-label').value || 'Windows').trim().replace(/"/g, '');
+            const quickFlag = state.diskpartFormat === 'quick' ? ' quick' : '';
+
+            // Toggle visible inputs based on workflow
+            document.getElementById('dp-disk-wrap').classList.toggle('hidden', wf === 'letter' || wf === 'inspect');
+            document.getElementById('dp-win-letter-wrap').classList.toggle('hidden', wf === 'inspect');
+            document.getElementById('dp-efi-letter-wrap').classList.toggle('hidden', wf !== 'uefi');
+            document.getElementById('dp-fs-wrap').classList.toggle('hidden', wf !== 'usb');
+            document.getElementById('dp-vol-wrap').classList.toggle('hidden', wf !== 'letter');
+            document.getElementById('dp-label-wrap').classList.toggle('hidden', wf === 'letter' || wf === 'inspect');
+            document.getElementById('dp-format-mode-wrap').classList.toggle('hidden', wf === 'letter' || wf === 'inspect');
+
+            // Update format button active styles
+            styleToggleBtn(document.getElementById('dp-quick-btn'), state.diskpartFormat === 'quick');
+            styleToggleBtn(document.getElementById('dp-full-btn'), state.diskpartFormat === 'full');
+
+            let cmd = '';
+            let explain = '';
+
+            if (wf === 'uefi') {
+                cmd = [
+                    'diskpart',
+                    `select disk ${diskNum}`,
+                    'clean',
+                    'convert gpt',
+                    'create partition efi size=260',
+                    `format fs=fat32${quickFlag} label="System"`,
+                    `assign letter=${efiLetter}`,
+                    'create partition msr size=16',
+                    'create partition primary',
+                    `format fs=ntfs${quickFlag} label="${label}"`,
+                    `assign letter=${winLetter}`,
+                    'exit'
+                ].join('\n');
+                explain = `What this does: Erases Disk ${diskNum}, sets it up for modern UEFI/GPT Windows, creates the 260 MB EFI boot partition (${efiLetter}:), and formats the main Windows partition (${winLetter}:).`;
+            } else if (wf === 'mbr') {
+                cmd = [
+                    'diskpart',
+                    `select disk ${diskNum}`,
+                    'clean',
+                    'convert mbr',
+                    'create partition primary',
+                    `format fs=ntfs${quickFlag} label="${label}"`,
+                    'active',
+                    `assign letter=${winLetter}`,
+                    'exit'
+                ].join('\n');
+                explain = `What this does: Erases Disk ${diskNum}, converts it to Legacy MBR, creates one active NTFS partition, and assigns letter ${winLetter}:.`;
+            } else if (wf === 'usb') {
+                cmd = [
+                    'diskpart',
+                    `select disk ${diskNum}`,
+                    'clean',
+                    'create partition primary',
+                    `format fs=${fs}${quickFlag} label="${label}"`,
+                    `assign letter=${winLetter}`,
+                    'exit'
+                ].join('\n');
+                explain = `What this does: Wipes Disk ${diskNum}, creates a fresh ${fs.toUpperCase()} partition named "${label}", and mounts it as ${winLetter}:.`;
+            } else if (wf === 'letter') {
+                cmd = [
+                    'diskpart',
+                    'list volume',
+                    `select volume ${volNum}`,
+                    `assign letter=${winLetter}`,
+                    'exit'
+                ].join('\n');
+                explain = `What this does: Safely assigns drive letter ${winLetter}: to Volume ${volNum} without deleting any files.`;
+            } else {
+                cmd = [
+                    'diskpart',
+                    'list disk',
+                    'list volume',
+                    'exit'
+                ].join('\n');
+                explain = 'What this does: Read-only check. Lists all attached physical disks and drive volumes so you know the exact numbers before making changes.';
+            }
+
+            document.getElementById('dp-output').textContent = cmd;
+            document.getElementById('dp-explain').textContent = explain;
+        }
+
+        /* ==================== DISM LOGIC ==================== */
+        function setDismMode(mode) {
+            state.dismMode = mode;
+            updateDism();
+        }
+
+        function setDismSpeed(speed) {
+            state.dismSpeed = speed;
+            updateDism();
+        }
+
+        function updateDism() {
+            const imgPath = quoteIfNeeded(document.getElementById('dism-image-path').value || 'D:\\sources\\install.wim');
+            let destDrive = (document.getElementById('dism-dest-drive').value || 'W:\\').trim();
+            if (/^[a-zA-Z]:$/.test(destDrive)) destDrive += '\\';
+            const index = (document.getElementById('dism-index').value || '1').trim();
+            const compact = document.getElementById('dism-compact').checked;
+
+            const isApply = state.dismMode === 'apply';
+            document.getElementById('dism-apply-fields-dest').classList.toggle('hidden', !isApply);
+            document.getElementById('dism-apply-fields-index').classList.toggle('hidden', !isApply);
+            document.getElementById('dism-speed-wrap').classList.toggle('hidden', !isApply);
+
+            styleToggleBtn(document.getElementById('dism-mode-apply'), isApply);
+            styleToggleBtn(document.getElementById('dism-mode-info'), !isApply);
+            styleToggleBtn(document.getElementById('dism-speed-fast'), state.dismSpeed === 'fast');
+            styleToggleBtn(document.getElementById('dism-speed-safe'), state.dismSpeed === 'safe');
+
+            let cmd = '';
+            let explain = '';
+
+            if (isApply) {
+                cmd = `dism /Apply-Image /ImageFile:${imgPath} /Index:${index} /ApplyDir:${quoteIfNeeded(destDrive)}`;
+                if (state.dismSpeed === 'safe') {
+                    cmd += ' /CheckIntegrity /Verify';
+                }
+                if (compact) {
+                    cmd += ' /Compact';
+                }
+                explain = state.dismSpeed === 'safe'
+                    ? `What this does: Unpacks Windows Edition #${index} onto ${destDrive} while checking every file for corruption (/CheckIntegrity /Verify). Takes a bit longer, but is much safer.`
+                    : `What this does: Quickly unpacks Windows Edition #${index} from ${imgPath} directly onto ${destDrive}.`;
+            } else {
+                cmd = `dism /Get-WimInfo /WimFile:${imgPath}`;
+                explain = 'What this does: Safely reads your .wim or .esd file and prints every Windows edition (Home, Pro, Education, etc.) along with its Index number.';
+            }
+
+            document.getElementById('dism-output').textContent = cmd;
+            document.getElementById('dism-explain').textContent = explain;
+        }
+
+        /* ==================== BCDBOOT LOGIC ==================== */
+        function setBcdbootFirmware(fw) {
+            state.bcdbootFirmware = fw;
+            updateBcdboot();
+        }
+
+        function updateBcdboot() {
+            const winPath = quoteIfNeeded(document.getElementById('bcd-win-path').value || 'W:\\Windows');
+            let sysDrive = (document.getElementById('bcd-sys-drive').value || '').trim();
+            if (/^[a-zA-Z]$/.test(sysDrive)) sysDrive += ':';
+            const verbose = document.getElementById('bcd-verbose').checked;
+            const clean = document.getElementById('bcd-clean').checked;
+
+            ['UEFI', 'BIOS', 'ALL'].forEach((fw) => {
+                styleToggleBtn(document.getElementById('bcd-fw-' + fw), state.bcdbootFirmware === fw);
+            });
+
+            let cmd = `bcdboot ${winPath}`;
+            if (sysDrive) {
+                cmd += ` /s ${sysDrive}`;
+                cmd += ` /f ${state.bcdbootFirmware}`;
+            }
+            if (clean) cmd += ' /c';
+            if (verbose) cmd += ' /v';
+
+            let explain = sysDrive
+                ? `What this does: Copies fresh ${state.bcdbootFirmware} boot files from ${winPath} into boot drive ${sysDrive}.`
+                : `What this does: Automatically finds your system boot partition and copies fresh boot files from ${winPath}. (Add a drive letter like S: if you want to force /f ${state.bcdbootFirmware}.)`;
+
+            if (clean) explain += ' Ignores old BCD entries and builds a clean store.';
+
+            document.getElementById('bcdboot-output').textContent = cmd;
+            document.getElementById('bcdboot-explain').textContent = explain;
+        }
+
+        /* ==================== BCDEDIT LOGIC ==================== */
+        function updateBcdedit() {
+            const action = document.getElementById('bcdedit-action').value;
+            const extraWrap = document.getElementById('bcdedit-extra-wrap');
+            const extraLabel = document.getElementById('bcdedit-extra-label');
+            const extraHint = document.getElementById('bcdedit-extra-hint');
+            const extraInput = document.getElementById('bcdedit-extra-input');
+
+            // Adjust contextual input visibility & defaults when switching action
+            if (action === 'timeout') {
+                extraWrap.classList.remove('hidden');
+                extraLabel.textContent = 'Boot Menu Wait Time (Seconds)';
+                extraHint.textContent = 'How many seconds Windows waits before starting the default OS (e.g., 5 or 10).';
+                if (!/^\d+$/.test(extraInput.value)) extraInput.value = '10';
+            } else if (action === 'backup' || action === 'restore') {
+                extraWrap.classList.remove('hidden');
+                extraLabel.textContent = 'Backup File Path';
+                extraHint.textContent = 'Where to save or load your BCD backup file (e.g., C:\\bcd_backup).';
+                if (/^\d+$/.test(extraInput.value) || !extraInput.value.trim()) extraInput.value = 'C:\\bcd_backup';
+            } else {
+                extraWrap.classList.add('hidden');
+            }
+
+            const val = (extraInput.value || '').trim();
+            let cmd = '';
+            let explain = '';
+
+            switch (action) {
+                case 'enum':
+                    cmd = 'bcdedit /enum';
+                    explain = 'What this does: Displays all current Windows boot menu entries. 100% read-only and safe.';
+                    break;
+                case 'timeout':
+                    cmd = `bcdedit /timeout ${val || '10'}`;
+                    explain = `What this does: Sets the startup OS selection menu timer to ${val || '10'} seconds.`;
+                    break;
+                case 'safeboot_on':
+                    cmd = 'bcdedit /set {current} safeboot minimal';
+                    explain = 'What this does: Forces Windows to start in Safe Mode on the next restart (useful for troubleshooting drivers).';
+                    break;
+                case 'safeboot_net':
+                    cmd = 'bcdedit /set {current} safeboot network';
+                    explain = 'What this does: Forces Windows to start in Safe Mode with internet/network drivers enabled.';
+                    break;
+                case 'safeboot_off':
+                    cmd = 'bcdedit /deletevalue {current} safeboot';
+                    explain = 'What this does: Turns off Safe Mode so your PC starts normally again.';
+                    break;
+                case 'backup':
+                    cmd = `bcdedit /export ${quoteIfNeeded(val || 'C:\\bcd_backup')}`;
+                    explain = 'What this does: Saves a safe backup copy of your current boot menu settings.';
+                    break;
+                case 'restore':
+                    cmd = `bcdedit /import ${quoteIfNeeded(val || 'C:\\bcd_backup')}`;
+                    explain = 'What this does: Restores your boot menu settings from a previously saved backup file.';
+                    break;
+                case 'legacy_menu':
+                    cmd = 'bcdedit /set {default} bootmenupolicy legacy';
+                    explain = 'What this does: Re-enables the classic black-and-white F8 Advanced Boot Options menu.';
+                    break;
+            }
+
+            document.getElementById('bcdedit-output').textContent = cmd;
+            document.getElementById('bcdedit-explain').textContent = explain;
+        }
+
+        /* ==================== MISCELLANEOUS TOOLKIT LOGIC ==================== */
+        function setMiscTool(tool) {
+            state.miscTool = tool;
+
+            // Highlight active pill
+            document.querySelectorAll('.misc-pill').forEach((btn) => {
+                const active = btn.getAttribute('data-misc') === tool;
+                if (active) {
+                    btn.className = 'misc-pill px-4 py-2 rounded-full text-xs font-bold border border-neutral-900 dark:border-white bg-neutral-900 dark:bg-white text-white dark:text-black transition-all';
+                } else {
+                    btn.className = 'misc-pill px-4 py-2 rounded-full text-xs font-bold border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 hover:border-neutral-900 dark:hover:border-white transition-all';
+                }
+            });
+
+            const opts = document.getElementById('misc-options');
+            if (tool === 'chkdsk') {
+                opts.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="misc-chk-drive" class="block text-sm font-bold mb-1">Drive to Scan</label>
+                            <input id="misc-chk-drive" type="text" value="C:" oninput="updateMisc()"
+                                class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="misc-chk-mode" class="block text-sm font-bold mb-1">Scan Depth</label>
+                            <select id="misc-chk-mode" onchange="updateMisc()"
+                                class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none">
+                                <option value="/f">Fast Error Fix (/f)</option>
+                                <option value="/f /r">Deep Scan &amp; Recover Bad Sectors (/f /r — Slow)</option>
+                                <option value="/scan">Online Scan Without Restart (/scan)</option>
+                            </select>
+                        </div>
+                    </div>`;
+            } else if (tool === 'winre') {
+                opts.innerHTML = `
+                    <div>
+                        <label for="misc-winre-mode" class="block text-sm font-bold mb-1">Windows Recovery Environment Action</label>
+                        <select id="misc-winre-mode" onchange="updateMisc()"
+                            class="w-full rounded-2xl px-4 py-2.5 bg-neutral-50 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none">
+                            <option value="info">Check if Windows Recovery is Enabled (/info)</option>
+                            <option value="enable">Turn ON Windows Recovery (/enable)</option>
+                            <option value="disable">Turn OFF Windows Recovery (/disable)</option>
+                        </select>
+                    </div>`;
+            } else {
+                opts.innerHTML = '';
+            }
+
+            updateMisc();
+        }
+
+        function updateMisc() {
+            const tool = state.miscTool;
+            const titleEl = document.getElementById('misc-output-title');
+            let cmd = '';
+            let explain = '';
+
+            if (tool === 'sfc') {
+                titleEl.textContent = 'System File Checker (SFC)';
+                cmd = 'sfc /scannow';
+                explain = 'What this does: Scans all protected Windows system files and automatically replaces any corrupted or missing ones.';
+            } else if (tool === 'dism_online') {
+                titleEl.textContent = 'DISM Online Repair (Run Before SFC)';
+                cmd = 'DISM /Online /Cleanup-Image /RestoreHealth';
+                explain = 'What this does: Uses Windows Update to repair your PC’s built-in repair store so SFC can fix damaged system files.';
+            } else if (tool === 'chkdsk') {
+                titleEl.textContent = 'Check Disk (CHKDSK)';
+                let drv = (document.getElementById('misc-chk-drive')?.value || 'C:').trim();
+                if (/^[a-zA-Z]$/.test(drv)) drv += ':';
+                const mode = document.getElementById('misc-chk-mode')?.value || '/f';
+                cmd = `chkdsk ${drv} ${mode}`;
+                explain = mode === '/f /r'
+                    ? `What this does: Checks ${drv} for file system errors AND scans the entire surface for failing sectors. May ask to run on next reboot.`
+                    : `What this does: Checks ${drv} for file system errors and fixes them safely.`;
+            } else if (tool === 'bootrec') {
+                titleEl.textContent = 'Legacy Startup Repair (Bootrec)';
+                cmd = [
+                    'bootrec /fixmbr',
+                    'bootrec /fixboot',
+                    'bootrec /scanos',
+                    'bootrec /rebuildbcd'
+                ].join('\n');
+                explain = 'What this does: Repairs the Master Boot Record and rebuilds startup entries on older Legacy BIOS Windows installations.';
+            } else if (tool === 'winre') {
+                titleEl.textContent = 'Windows Recovery Environment (ReAgentC)';
+                const mode = document.getElementById('misc-winre-mode')?.value || 'info';
+                cmd = `reagentc /${mode}`;
+                explain = 'What this does: Checks or toggles the built-in blue Windows Recovery screen used when Windows fails to boot.';
+            } else if (tool === 'netreset') {
+                titleEl.textContent = 'Complete Windows Network Reset';
+                cmd = [
+                    'ipconfig /flushdns',
+                    'netsh winsock reset',
+                    'netsh int ip reset'
+                ].join('\n');
+                explain = 'What this does: Clears stuck DNS cache and resets Windows network settings to fix broken Wi-Fi or Ethernet connections. Restart your PC afterward.';
+            }
+
+            document.getElementById('misc-output').textContent = cmd;
+            document.getElementById('misc-explain').textContent = explain;
+        }
+
+        /* ==================== INITIALIZE APP ==================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            // Restore saved theme or default to Dark Mode
+            let savedTheme = 'dark';
+            try {
+                savedTheme = localStorage.getItem('wincmd_theme') || 'dark';
+            } catch (e) {}
+            applyTheme(savedTheme === 'dark');
+
+            // Populate initial command outputs
+            updateDiskpart();
+            updateDism();
+            updateBcdboot();
+            updateBcdedit();
+            setMiscTool('sfc');
+
+            // Keyboard shortcut: press Escape to return to Home landing page
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && state.currentTab !== 'home') {
+                    openTab('home');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
